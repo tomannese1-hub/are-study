@@ -12,31 +12,54 @@
 <title>ARE PPD Study</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; overflow: hidden; }
+html, body { height: 100%; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
   min-height: 100vh;
   min-height: -webkit-fill-available;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   color: white;
+}
+
+/* Navigation */
+.nav {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  padding: 15px 20px;
+  padding-top: calc(env(safe-area-inset-top, 15px) + 10px);
+  background: rgba(0,0,0,0.2);
+}
+.nav-btn {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.6);
+  padding: 10px 24px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.nav-btn:first-child { border-radius: 8px 0 0 8px; }
+.nav-btn:last-child { border-radius: 0 8px 8px 0; }
+.nav-btn.active {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  border-color: rgba(255,255,255,0.3);
+}
+
+/* Sections */
+.section { display: none; }
+.section.active { display: flex; flex-direction: column; }
+
+/* Cards Section */
+#cards-section {
+  align-items: center;
   padding: 20px;
-  padding-top: env(safe-area-inset-top, 20px);
-  padding-bottom: env(safe-area-inset-bottom, 20px);
+  height: calc(100vh - 60px);
+  overflow: hidden;
 }
-.header {
-  text-align: center;
-  margin-bottom: 15px;
-  flex-shrink: 0;
-}
+.header { text-align: center; margin-bottom: 15px; }
 .header h1 { font-size: 1.3rem; opacity: 0.9; }
-.progress {
-  font-size: 0.85rem;
-  opacity: 0.7;
-  margin-top: 6px;
-}
+.progress { font-size: 0.85rem; opacity: 0.7; margin-top: 6px; }
 .category {
   background: rgba(255,255,255,0.1);
   padding: 4px 12px;
@@ -50,9 +73,8 @@ body {
   width: 100%;
   max-width: 400px;
   flex: 1;
-  max-height: 320px;
+  max-height: 300px;
   cursor: pointer;
-  touch-action: manipulation;
 }
 .card {
   width: 100%;
@@ -86,7 +108,6 @@ body {
   background: linear-gradient(145deg, #1a5f4a 0%, #0d3d2e 100%);
   border: 1px solid rgba(255,255,255,0.15);
   transform: rotateY(180deg);
-  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
 }
 .card-label {
   font-size: 0.65rem;
@@ -94,31 +115,19 @@ body {
   letter-spacing: 2px;
   opacity: 0.5;
   margin-bottom: 12px;
-  flex-shrink: 0;
 }
-.card-text {
-  font-size: 1rem;
-  line-height: 1.5;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+.card-text { font-size: 1rem; line-height: 1.5; }
 .card-front .card-text { font-weight: 500; }
 .memory-hook {
   font-size: 0.8rem;
   opacity: 0.7;
   margin-top: 12px;
   font-style: italic;
-  flex-shrink: 0;
 }
 .controls {
   display: flex;
   gap: 12px;
   margin-top: 20px;
-  flex-shrink: 0;
-  width: 100%;
-  max-width: 400px;
   justify-content: center;
 }
 .btn {
@@ -129,135 +138,592 @@ body {
   border-radius: 10px;
   cursor: pointer;
   font-size: 1rem;
-  transition: all 0.2s;
-  touch-action: manipulation;
 }
-.btn:active {
-  background: rgba(255,255,255,0.25);
-  transform: scale(0.97);
-}
+.btn:active { background: rgba(255,255,255,0.25); transform: scale(0.97); }
 .btn-nav { padding: 14px 22px; }
-.hint {
-  margin-top: 15px;
-  font-size: 0.75rem;
-  opacity: 0.4;
-  flex-shrink: 0;
-}
+.hint { margin-top: 15px; font-size: 0.75rem; opacity: 0.4; text-align: center; }
 .mode-toggle {
-  position: absolute;
-  top: 15px;
-  right: 15px;
   display: flex;
   gap: 8px;
+  justify-content: center;
+  margin-bottom: 15px;
 }
 .mode-btn {
   background: rgba(255,255,255,0.1);
   border: 1px solid rgba(255,255,255,0.2);
   color: white;
-  padding: 6px 12px;
+  padding: 6px 14px;
   border-radius: 6px;
   cursor: pointer;
   font-size: 0.75rem;
 }
-.mode-btn.active {
-  background: rgba(255,255,255,0.25);
-  border-color: rgba(255,255,255,0.4);
+.mode-btn.active { background: rgba(255,255,255,0.25); }
+
+/* Articles Section */
+#articles-section {
+  padding: 20px;
+  padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 20px);
+  overflow-y: auto;
+  height: calc(100vh - 60px);
 }
-.stats {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  font-size: 0.7rem;
-  opacity: 0.5;
+.articles-list { max-width: 500px; margin: 0 auto; }
+.article-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
 }
-.swipe-hint {
+.article-card:active { background: rgba(255,255,255,0.1); }
+.article-card h3 { font-size: 1rem; margin-bottom: 6px; }
+.article-card p { font-size: 0.8rem; opacity: 0.6; line-height: 1.4; }
+.article-tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.1);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.65rem;
   margin-top: 8px;
-  font-size: 0.7rem;
-  opacity: 0.3;
+  opacity: 0.7;
+}
+
+/* Article Reader */
+#reader-section {
+  padding: 20px;
+  padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 20px);
+  overflow-y: auto;
+  height: calc(100vh - 60px);
+}
+.reader-content {
+  max-width: 500px;
+  margin: 0 auto;
+}
+.back-btn {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  margin-bottom: 20px;
+}
+.reader-content h1 {
+  font-size: 1.4rem;
+  margin-bottom: 8px;
+}
+.reader-meta {
+  font-size: 0.75rem;
+  opacity: 0.5;
+  margin-bottom: 20px;
+}
+.reader-body {
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.reader-body h2 {
+  font-size: 1.1rem;
+  margin: 24px 0 12px 0;
+  color: #7dd3c0;
+}
+.reader-body p { margin-bottom: 14px; }
+.reader-body ul {
+  margin: 12px 0;
+  padding-left: 20px;
+}
+.reader-body li { margin-bottom: 8px; }
+.reader-body .formula {
+  background: rgba(255,255,255,0.08);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-family: monospace;
+  margin: 16px 0;
+  font-size: 1rem;
+}
+.reader-body .tip {
+  background: rgba(125, 211, 192, 0.15);
+  border-left: 3px solid #7dd3c0;
+  padding: 12px 16px;
+  margin: 16px 0;
+  border-radius: 0 8px 8px 0;
+}
+.reader-body .warning {
+  background: rgba(255, 170, 100, 0.15);
+  border-left: 3px solid #ffaa64;
+  padding: 12px 16px;
+  margin: 16px 0;
+  border-radius: 0 8px 8px 0;
 }
 </style>
 </head>
 <body>
-<div class="stats" id="stats">0 / 0</div>
-<div class="mode-toggle">
-  <button class="mode-btn active" id="allBtn">All</button>
-  <button class="mode-btn" id="weakBtn">Weak</button>
-  <button class="mode-btn" id="shuffleBtn">🔀</button>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('cards')">Cards</button>
+  <button class="nav-btn" onclick="showSection('articles')">Articles</button>
+</nav>
+
+<!-- CARDS SECTION -->
+<div id="cards-section" class="section active">
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="allBtn">All</button>
+    <button class="mode-btn" id="weakBtn">Weak</button>
+    <button class="mode-btn" id="shuffleBtn">🔀</button>
+  </div>
+  
+  <div class="header">
+    <h1>📚 ARE PPD</h1>
+    <div class="progress" id="progress">Card 1 of 22</div>
+    <div class="category" id="category">Loading...</div>
+  </div>
+
+  <div class="card-container" id="cardContainer">
+    <div class="card" id="card">
+      <div class="card-face card-front">
+        <div class="card-label">Question</div>
+        <div class="card-text" id="question">Loading...</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-label">Answer</div>
+        <div class="card-text" id="answer">Loading...</div>
+        <div class="memory-hook" id="hook"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-nav" id="prevBtn">←</button>
+    <button class="btn" id="flipBtn">Flip</button>
+    <button class="btn btn-nav" id="nextBtn">→</button>
+  </div>
+  <div class="hint">Tap card to flip · Swipe to navigate</div>
 </div>
 
-<div class="header">
-  <h1>📚 ARE PPD</h1>
-  <div class="progress" id="progress">Card 1 of 17</div>
-  <div class="category" id="category">Codes & Area Calculations</div>
+<!-- ARTICLES SECTION -->
+<div id="articles-section" class="section">
+  <div class="articles-list" id="articlesList"></div>
 </div>
 
-<div class="card-container" id="cardContainer">
-  <div class="card" id="card">
-    <div class="card-face card-front">
-      <div class="card-label">Question</div>
-      <div class="card-text" id="question">Loading...</div>
-    </div>
-    <div class="card-face card-back">
-      <div class="card-label">Answer</div>
-      <div class="card-text" id="answer">Loading...</div>
-      <div class="memory-hook" id="hook"></div>
-    </div>
+<!-- READER SECTION -->
+<div id="reader-section" class="section">
+  <div class="reader-content">
+    <button class="back-btn" onclick="showSection('articles')">← Back</button>
+    <h1 id="readerTitle"></h1>
+    <div class="reader-meta" id="readerMeta"></div>
+    <div class="reader-body" id="readerBody"></div>
   </div>
 </div>
 
-<div class="controls">
-  <button class="btn btn-nav" id="prevBtn">←</button>
-  <button class="btn" id="flipBtn">Flip</button>
-  <button class="btn btn-nav" id="nextBtn">→</button>
-</div>
-
-<div class="hint">Tap card to flip</div>
-<div class="swipe-hint">Swipe left/right to navigate</div>
-
 <script>
+// ============ FLASHCARD DATA ============
 const allCards = [
-  // Codes & Area Calculations
   { cat: "Codes & Area Calculations", q: "Sprinkler area increase — single-story vs multi-story?", a: "Single-story: 300% increase (4× base)\nMulti-story: 200% increase (3× base)", hook: "Single gets more because fire can't spread up", weak: true },
   { cat: "Codes & Area Calculations", q: "Frontage increase threshold — when do you get credit?", a: "Must have MORE than 25% of perimeter on public way\nAt exactly 25% → no increase", hook: "25% is the floor, not the start", weak: true },
   { cat: "Codes & Area Calculations", q: "IBC area calculation formula?", a: "Aa = At × (1 + If/100 + Is)\nAt = tabular base area\nIf = frontage increase %\nIs = sprinkler increase (2 or 3)", hook: "", weak: true },
   { cat: "Codes & Area Calculations", q: "Occupancy separation A-2 to R-2 — sprinklered vs non?", a: "Sprinklered: 1 hour\nNon-sprinklered: 2 hours", hook: "Sprinklers buy you an hour", weak: true },
   { cat: "Codes & Area Calculations", q: "Can sprinklers eliminate occupancy separation entirely?", a: "NO. Reduce yes, eliminate no.\nYou always need separation between different occupancy groups.", hook: "", weak: false },
   { cat: "Codes & Area Calculations", q: "Frontage increase formula (If)?", a: "If = (F/P - 0.25) × 100 / 0.75\nF = frontage length\nP = total perimeter", hook: "Subtract the 25% threshold first", weak: true },
-  
-  // Structural / Lateral
   { cat: "Structural / Lateral", q: "SDC D — which lateral systems are PROHIBITED?", a: "ALL 'ordinary' systems:\n• Ordinary steel moment frames\n• Ordinary reinforced concrete shear walls\n• Ordinary reinforced masonry", hook: "Nothing ordinary in high seismic", weak: false },
   { cat: "Structural / Lateral", q: "Moment frame vs braced frame — main tradeoff?", a: "Moment frame: More expensive, clean open bays\nBraced frame: Cheaper, but diagonals conflict with openings", hook: "Moment = money but freedom", weak: false },
   { cat: "Structural / Lateral", q: "When choose masonry shear walls over steel braced frames?", a: "Low-rise, simple layouts, where walls don't interrupt program\nNOT for offices needing open floor plans", hook: "", weak: false },
-  
-  // Building Envelope
   { cat: "Building Envelope", q: "Vapor retarder location in HEATING climate?", a: "Warm side (interior side) of insulation\nPrevents interior moisture from reaching cold zones", hook: "Heating = inside is warm = VR inside", weak: true },
   { cat: "Building Envelope", q: "Vapor retarder location in COOLING climate?", a: "Cold side (exterior side) of insulation\nPrevents exterior humidity from reaching cool interior zones", hook: "Cooling = outside is warm = VR outside", weak: true },
   { cat: "Building Envelope", q: "Secondary roof drain (scupper) — where set?", a: "At the maximum water depth used to calculate structural load\nNOT at same level as primary", hook: "Scupper = safety valve before overload", weak: true },
   { cat: "Building Envelope", q: "Primary vs secondary roof drainage — why both?", a: "Primary: normal drainage\nSecondary: overflow if primary clogs\nSecondary must handle 100% of flow", hook: "Redundancy prevents collapse", weak: true },
-  
-  // Contract Admin
   { cat: "Contract Admin", q: "Contractor submits substitution — first action?", a: "Request additional information\n(warranty, installer quals, compatibility, lead time)\nDon't reject outright, don't accept blindly", hook: "Gather info before deciding", weak: false },
   { cat: "Contract Admin", q: "Who evaluates substitutions — architect or owner?", a: "Architect evaluates and recommends\nOwner makes final decision on cost\nArchitect doesn't just forward without analysis", hook: "Architect advises, owner decides", weak: false },
-  
-  // Site & Accessibility
   { cat: "Site & Accessibility", q: "Maximum ADA ramp slope?", a: "1:12 (8.33%)", hook: "1 inch rise per 12 inches run", weak: true },
   { cat: "Site & Accessibility", q: "Maximum ADA cross-slope?", a: "1:48 (2%)", hook: "Cross-slope is much flatter", weak: true },
   { cat: "Site & Accessibility", q: "Minimum accessible door width?", a: "32 inches clear opening", hook: "", weak: false },
   { cat: "Site & Accessibility", q: "Minimum corridor width?", a: "44 inches (36 if <50 occupants)", hook: "", weak: false },
-  
-  // Project Integration
   { cat: "Project Integration", q: "Flood zone mixed-use — best design response?", a: "Ground floor: flood-resistant materials for retail\nUpper floors: elevate residential above BFE\nNOT elevate entire building on piles", hook: "Let water in below, live above", weak: true },
   { cat: "Project Integration", q: "Walkable neighborhood — best street pattern?", a: "Modified grid with short blocks (300-400 ft)\nMid-block pedestrian connections\nCentral green space", hook: "Short blocks = more intersections = slower traffic", weak: true },
-  { cat: "Project Integration", q: "Architect discovers hazardous materials during renovation — first action?", a: "Notify owner and recommend qualified environmental consultant\nNEVER specify abatement yourself", hook: "You're not qualified for hazmat", weak: false }
+  { cat: "Project Integration", q: "Architect discovers hazardous materials — first action?", a: "Notify owner and recommend qualified environmental consultant\nNEVER specify abatement yourself", hook: "You're not qualified for hazmat", weak: false }
 ];
 
+// ============ ARTICLES DATA ============
+const articles = [
+  {
+    id: 1,
+    title: "IBC Area Calculations: The Complete Method",
+    tag: "Codes & Regulations",
+    preview: "Master the formula that controls building size. Most-tested PPD concept.",
+    time: "8 min",
+    body: `
+<h2>Why This Matters</h2>
+<p>The IBC limits building size through three controls: height in feet, number of stories, and area per floor. Every project starts with this question: <strong>how big can I build?</strong></p>
+<p>Tables 504.3, 504.4, and 506.2 give you base values. But those are just starting points — modifiers can dramatically increase what's allowed.</p>
+
+<h2>The Master Formula</h2>
+<div class="formula">Aa = At × (1 + If/100 + Is)</div>
+<p>Where:</p>
+<ul>
+<li><strong>Aa</strong> = Allowable area (what you can actually build)</li>
+<li><strong>At</strong> = Tabular area (base value from Table 506.2)</li>
+<li><strong>If</strong> = Frontage increase percentage</li>
+<li><strong>Is</strong> = Sprinkler increase (2 for multi-story, 3 for single-story)</li>
+</ul>
+
+<h2>Sprinkler Increase (Is)</h2>
+<p>This is the big one. Sprinklers give you:</p>
+<ul>
+<li><strong>Single-story building:</strong> Is = 3 (that's a 300% increase, or 4× the base area)</li>
+<li><strong>Multi-story building:</strong> Is = 2 (that's a 200% increase, or 3× the base area)</li>
+</ul>
+<div class="tip">Memory trick: Single-story gets MORE because fire can't spread vertically. The sprinklers only need to control horizontal spread.</div>
+
+<h2>Frontage Increase (If)</h2>
+<p>Buildings with street frontage get fire department access, so the code rewards that with more area.</p>
+<div class="formula">If = [(F/P) - 0.25] × 100 / 0.75</div>
+<ul>
+<li><strong>F</strong> = Frontage length (perimeter on public way with fire access)</li>
+<li><strong>P</strong> = Total building perimeter</li>
+</ul>
+<div class="warning">Critical: You must have MORE than 25% frontage to get ANY credit. At exactly 25%, If = 0. The 25% is a threshold, not a starting point.</div>
+
+<h2>Worked Example</h2>
+<p>You have a Type II-B, Group B (business) building:</p>
+<ul>
+<li>Base area from table: 23,000 SF</li>
+<li>2 stories, fully sprinklered</li>
+<li>30% of perimeter on public way</li>
+</ul>
+<p><strong>Step 1: Sprinkler increase</strong><br>
+Multi-story → Is = 2</p>
+<p><strong>Step 2: Frontage increase</strong><br>
+If = [(0.30) - 0.25] × 100 / 0.75<br>
+If = [0.05] × 133.33<br>
+If = 6.67%</p>
+<p><strong>Step 3: Apply formula</strong><br>
+Aa = 23,000 × (1 + 6.67/100 + 2)<br>
+Aa = 23,000 × 3.0667<br>
+Aa = <strong>70,533 SF per floor</strong></p>
+
+<h2>Exam Tips</h2>
+<ul>
+<li>They WILL give you the base area — you won't memorize tables</li>
+<li>Watch for "exactly 25%" traps — that gives you zero frontage increase</li>
+<li>Remember single vs multi-story sprinkler values (3 vs 2)</li>
+<li>The formula is on the reference — but you need to be FAST with it</li>
+</ul>
+`
+  },
+  {
+    id: 2,
+    title: "Vapor Retarders: Location Logic",
+    tag: "Building Envelope",
+    preview: "Stop memorizing, start understanding. Climate determines everything.",
+    time: "5 min",
+    body: `
+<h2>The Fundamental Principle</h2>
+<p>A vapor retarder prevents moisture from moving through the wall assembly and condensing where it shouldn't. The location depends entirely on <strong>which side of the wall is warm and humid</strong>.</p>
+<p>Moisture always moves from warm/humid to cool/dry. Your job is to stop it before it hits a cold surface and condenses.</p>
+
+<h2>Heating Climate (Cold Outside)</h2>
+<p>Interior is warm and humid (people, cooking, breathing). Exterior is cold and dry.</p>
+<p>Moisture wants to move: <strong>inside → outside</strong></p>
+<p>Place vapor retarder on: <strong>WARM SIDE (interior)</strong></p>
+<div class="tip">Memory: "Heating climate = inside is warm = VR inside"</div>
+<p>This stops interior moisture before it reaches the cold exterior sheathing where it would condense.</p>
+
+<h2>Cooling Climate (Hot/Humid Outside)</h2>
+<p>Exterior is warm and humid. Interior is cool (air conditioned) and dry.</p>
+<p>Moisture wants to move: <strong>outside → inside</strong></p>
+<p>Place vapor retarder on: <strong>WARM SIDE (exterior)</strong></p>
+<div class="tip">Memory: "Cooling climate = outside is warm = VR outside"</div>
+<p>This stops humid exterior air before it reaches the cool interior wall cavity.</p>
+
+<h2>Mixed Climates</h2>
+<p>Some climates are tricky — hot humid summers, cold winters. Options:</p>
+<ul>
+<li>Variable permeability membranes (smart vapor retarders)</li>
+<li>No vapor retarder at all (allow drying both directions)</li>
+<li>Climate-specific analysis based on heating/cooling degree days</li>
+</ul>
+
+<h2>Common Exam Traps</h2>
+<ul>
+<li>"Cold climate" = heating climate = VR on interior</li>
+<li>"Hot humid climate" = cooling climate = VR on exterior</li>
+<li>The vapor retarder goes on the WARM side, not the "inside" or "outside"</li>
+<li>Don't confuse vapor retarders with air barriers (different function)</li>
+</ul>
+
+<h2>The One Rule</h2>
+<p>Vapor retarder goes on the <strong>warm side</strong> of insulation. Always. Figure out which side is warm, and you've got your answer.</p>
+`
+  },
+  {
+    id: 3,
+    title: "Construction Types: Table 601 Decoded",
+    tag: "Codes & Regulations",
+    preview: "Types I through V — what burns, what doesn't, and why it matters.",
+    time: "6 min",
+    body: `
+<h2>The Framework</h2>
+<p>The IBC categorizes construction into five types based on the fire-resistance rating of structural elements. Higher numbers = less fire protection = smaller/lower buildings allowed.</p>
+
+<h2>The Five Types</h2>
+
+<p><strong>Type I (IA, IB) — Noncombustible, Protected</strong></p>
+<ul>
+<li>All structural elements are noncombustible AND have fire-resistance ratings</li>
+<li>IA: 3-hour frame, 2-hour floors/roof</li>
+<li>IB: 2-hour frame, 2-hour floors, 1-hour roof</li>
+<li>High-rises, major institutional buildings</li>
+</ul>
+
+<p><strong>Type II (IIA, IIB) — Noncombustible, Less Protected</strong></p>
+<ul>
+<li>Structural elements are noncombustible (steel, concrete, masonry)</li>
+<li>IIA: 1-hour ratings throughout</li>
+<li>IIB: NO fire-resistance rating required (0-hour)</li>
+<li>Common for commercial, warehouses, strip malls</li>
+</ul>
+<div class="warning">Exam trap: Type II-B has ZERO fire-resistance requirements for structural elements. This comes up constantly.</div>
+
+<p><strong>Type III (IIIA, IIIB) — Noncombustible Exterior, Combustible Interior</strong></p>
+<ul>
+<li>Exterior walls: noncombustible</li>
+<li>Interior structure: can be combustible (wood)</li>
+<li>Classic "ordinary construction" — brick buildings with wood framing inside</li>
+</ul>
+
+<p><strong>Type IV — Heavy Timber</strong></p>
+<ul>
+<li>Exterior: noncombustible</li>
+<li>Interior: heavy timber (large wood members that char slowly)</li>
+<li>Minimum member sizes specified (columns, beams, decking)</li>
+<li>Includes modern mass timber (CLT, glulam)</li>
+</ul>
+
+<p><strong>Type V (VA, VB) — Combustible</strong></p>
+<ul>
+<li>Any materials allowed (typically wood frame)</li>
+<li>VA: 1-hour ratings</li>
+<li>VB: No fire-resistance rating required</li>
+<li>Most residential, small commercial</li>
+</ul>
+
+<h2>Quick Reference Pattern</h2>
+<ul>
+<li>Types I & II: Noncombustible throughout</li>
+<li>Types III & IV: Noncombustible exterior, combustible interior allowed</li>
+<li>Type V: Combustible throughout</li>
+<li>"A" subtypes: Have fire-resistance ratings</li>
+<li>"B" subtypes: 0-hour (no rating required)</li>
+</ul>
+
+<h2>What the Exam Tests</h2>
+<ul>
+<li>Type II-B = 0-hour structural frame (no rating)</li>
+<li>Type III = brick-and-wood (exterior NC, interior combustible)</li>
+<li>Type IV heavy timber minimum dimensions</li>
+<li>Construction type affects allowable height/area (Tables 504, 506)</li>
+</ul>
+`
+  },
+  {
+    id: 4,
+    title: "Roof Drainage: Primary + Secondary Systems",
+    tag: "Building Envelope",
+    preview: "Why overflow scuppers exist and where to put them.",
+    time: "4 min",
+    body: `
+<h2>The Problem</h2>
+<p>Flat roofs collect water. If drains clog (leaves, debris, ice), water accumulates. Water is heavy (62.4 pcf). Enough water = structural failure = roof collapse.</p>
+<p>This has killed people. The code takes it seriously.</p>
+
+<h2>Primary Drainage</h2>
+<p>Normal roof drains that handle everyday rainfall. Set at low points, connected to storm sewer or detention.</p>
+
+<h2>Secondary (Overflow) Drainage</h2>
+<p>Emergency backup when primary drains fail. Usually:</p>
+<ul>
+<li><strong>Scuppers</strong> (openings in parapet walls)</li>
+<li><strong>Secondary roof drains</strong> (separate drain system)</li>
+</ul>
+<p>The secondary system must be sized to handle <strong>100% of the design rainfall</strong> — not a fraction, the FULL flow.</p>
+
+<h2>The Critical Question: Height</h2>
+<p>Where do you set the secondary drain/scupper?</p>
+<div class="formula">At the MAXIMUM water depth used to calculate structural load</div>
+<p>The structure is designed to hold a certain depth of water (the "hydraulic head"). The scupper should kick in RIGHT BEFORE that limit is reached.</p>
+<div class="warning">Common trap: Setting secondary drains at the SAME level as primary. This defeats the purpose — both systems drain simultaneously, so there's no backup if primary clogs.</div>
+
+<h2>Logic Flow</h2>
+<ol>
+<li>Rain falls, primary drains handle it</li>
+<li>Primary clogs, water rises</li>
+<li>Water reaches secondary scupper height</li>
+<li>Scupper overflows water off the roof (often visibly down the building face)</li>
+<li>This alerts building owner AND prevents exceeding structural capacity</li>
+</ol>
+
+<h2>Exam Application</h2>
+<p>When they ask about scupper height, the answer involves:</p>
+<ul>
+<li>Structural design water depth (hydraulic head)</li>
+<li>NOT same level as primary</li>
+<li>NOT an arbitrary height like "2 inches above roof"</li>
+</ul>
+`
+  },
+  {
+    id: 5,
+    title: "ADA Slopes: The Numbers That Matter",
+    tag: "Site & Accessibility",
+    preview: "Four numbers. Know them cold.",
+    time: "3 min",
+    body: `
+<h2>Ramp Slope</h2>
+<div class="formula">Maximum: 1:12 (8.33%)</div>
+<p>This means 1 inch of rise for every 12 inches of run. A 30-inch rise requires a 30-foot ramp minimum.</p>
+<div class="tip">Memory: "1:12" — one foot rise, twelve feet run.</div>
+
+<h2>Cross Slope</h2>
+<div class="formula">Maximum: 1:48 (2.08%)</div>
+<p>Cross slope is the slope perpendicular to the direction of travel. Much flatter than the running slope.</p>
+<p>This applies to:</p>
+<ul>
+<li>Accessible routes</li>
+<li>Ramp surfaces (cross-slope, not running slope)</li>
+<li>Ground surfaces within accessible areas</li>
+</ul>
+
+<h2>Walking Surface (Non-Ramp)</h2>
+<div class="formula">Maximum: 1:20 (5%)</div>
+<p>If a walking surface exceeds 1:20, it's legally a RAMP and needs handrails, landings, etc.</p>
+
+<h2>The Comparison</h2>
+<ul>
+<li><strong>Ramp running slope:</strong> 1:12 max</li>
+<li><strong>Walking surface:</strong> 1:20 max (steeper = becomes a ramp)</li>
+<li><strong>Cross slope (anything):</strong> 1:48 max</li>
+</ul>
+
+<h2>Other Key Dimensions</h2>
+<ul>
+<li><strong>Door clear width:</strong> 32 inches minimum</li>
+<li><strong>Corridor width:</strong> 44 inches (36 if <50 occupants)</li>
+<li><strong>Ramp landing:</strong> 60 inches long minimum</li>
+<li><strong>Ramp max rise:</strong> 30 inches between landings</li>
+</ul>
+
+<h2>Exam Strategy</h2>
+<p>These numbers appear constantly. Know them instantly:</p>
+<ul>
+<li>1:12 — ramp</li>
+<li>1:48 — cross slope</li>
+<li>32" — door</li>
+<li>44" — corridor</li>
+</ul>
+`
+  },
+  {
+    id: 6,
+    title: "Substitution Requests: The Architect's Role",
+    tag: "Contract Admin",
+    preview: "What you can do, what you can't, and why owners decide.",
+    time: "4 min",
+    body: `
+<h2>The Scenario</h2>
+<p>Contractor wants to use a different product than specified. Maybe it's cheaper, faster to get, or they have a relationship with the vendor. They submit a substitution request.</p>
+<p>What do you do?</p>
+
+<h2>Step 1: Request Information</h2>
+<p>Before accepting OR rejecting, gather data:</p>
+<ul>
+<li>Product specs and performance data</li>
+<li>Manufacturer warranty terms</li>
+<li>Installer qualifications</li>
+<li>Compatibility with other specified systems</li>
+<li>Lead time / availability</li>
+<li>Cost comparison (if relevant to owner)</li>
+</ul>
+<div class="warning">Don't reject outright (too hasty), don't accept blindly (no due diligence). Gather information first.</div>
+
+<h2>Step 2: Evaluate Equivalence</h2>
+<p>Compare the substitution against:</p>
+<ul>
+<li>Design intent</li>
+<li>Performance requirements in specs</li>
+<li>Aesthetic requirements</li>
+<li>System compatibility</li>
+<li>Long-term durability and maintenance</li>
+</ul>
+
+<h2>Step 3: Recommend to Owner</h2>
+<p>Here's the key point:</p>
+<div class="tip">The architect EVALUATES and RECOMMENDS. The owner DECIDES.</div>
+<p>You don't have authority to approve substitutions — you advise. The owner makes the final call, especially on anything affecting cost.</p>
+
+<h2>What NOT to Do</h2>
+<ul>
+<li>Don't approve without owner involvement</li>
+<li>Don't reject without evaluation</li>
+<li>Don't just "forward to owner" without your analysis</li>
+<li>Don't demand additional warranties without owner buy-in on cost implications</li>
+</ul>
+
+<h2>Exam Answers</h2>
+<p>When they ask "first action" on a substitution:</p>
+<ul>
+<li>✓ Request additional information</li>
+<li>✓ Review and evaluate</li>
+<li>✓ Make recommendation to owner</li>
+<li>✗ Approve (not your authority)</li>
+<li>✗ Reject immediately (premature)</li>
+<li>✗ Accept because it "meets specs" (need full evaluation)</li>
+</ul>
+`
+  }
+];
+
+// ============ NAVIGATION ============
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  
+  if (name === 'cards') {
+    document.getElementById('cards-section').classList.add('active');
+    document.querySelectorAll('.nav-btn')[0].classList.add('active');
+  } else if (name === 'articles') {
+    document.getElementById('articles-section').classList.add('active');
+    document.querySelectorAll('.nav-btn')[1].classList.add('active');
+    renderArticlesList();
+  } else if (name === 'reader') {
+    document.getElementById('reader-section').classList.add('active');
+  }
+}
+
+function renderArticlesList() {
+  const container = document.getElementById('articlesList');
+  container.innerHTML = '<h2 style="margin-bottom:20px;font-size:1.2rem;">📖 Concept Articles</h2>' +
+    articles.map(a => `
+      <div class="article-card" onclick="openArticle(${a.id})">
+        <h3>${a.title}</h3>
+        <p>${a.preview}</p>
+        <span class="article-tag">${a.tag} · ${a.time}</span>
+      </div>
+    `).join('');
+}
+
+function openArticle(id) {
+  const article = articles.find(a => a.id === id);
+  document.getElementById('readerTitle').textContent = article.title;
+  document.getElementById('readerMeta').textContent = `${article.tag} · ${article.time} read`;
+  document.getElementById('readerBody').innerHTML = article.body;
+  showSection('reader');
+  document.getElementById('reader-section').scrollTop = 0;
+}
+
+// ============ FLASHCARDS ============
 let cards = [...allCards];
 let currentIndex = 0;
 let isFlipped = false;
 let touchStartX = 0;
-let touchEndX = 0;
-let correct = 0;
-let total = 0;
 
 const card = document.getElementById('card');
 const question = document.getElementById('question');
@@ -265,7 +731,6 @@ const answer = document.getElementById('answer');
 const hook = document.getElementById('hook');
 const progress = document.getElementById('progress');
 const category = document.getElementById('category');
-const stats = document.getElementById('stats');
 
 function updateCard() {
   const c = cards[currentIndex];
@@ -274,68 +739,35 @@ function updateCard() {
   hook.textContent = c.hook ? '💡 ' + c.hook : '';
   category.textContent = c.cat;
   progress.textContent = `Card ${currentIndex + 1} of ${cards.length}`;
-  if (isFlipped) {
-    card.classList.remove('flipped');
-    isFlipped = false;
-  }
+  if (isFlipped) { card.classList.remove('flipped'); isFlipped = false; }
 }
 
-function flip() {
-  card.classList.toggle('flipped');
-  isFlipped = !isFlipped;
-}
-
-function next() {
-  currentIndex = (currentIndex + 1) % cards.length;
-  updateCard();
-}
-
-function prev() {
-  currentIndex = (currentIndex - 1 + cards.length) % cards.length;
-  updateCard();
-}
-
-function shuffle() {
-  cards = [...cards].sort(() => Math.random() - 0.5);
-  currentIndex = 0;
-  updateCard();
-}
+function flip() { card.classList.toggle('flipped'); isFlipped = !isFlipped; }
+function next() { currentIndex = (currentIndex + 1) % cards.length; updateCard(); }
+function prev() { currentIndex = (currentIndex - 1 + cards.length) % cards.length; updateCard(); }
+function shuffle() { cards = [...cards].sort(() => Math.random() - 0.5); currentIndex = 0; updateCard(); }
 
 function showAll() {
-  cards = [...allCards];
-  currentIndex = 0;
-  updateCard();
+  cards = [...allCards]; currentIndex = 0; updateCard();
   document.getElementById('allBtn').classList.add('active');
   document.getElementById('weakBtn').classList.remove('active');
 }
 
 function showWeak() {
-  cards = allCards.filter(c => c.weak);
-  currentIndex = 0;
-  updateCard();
+  cards = allCards.filter(c => c.weak); currentIndex = 0; updateCard();
   document.getElementById('weakBtn').classList.add('active');
   document.getElementById('allBtn').classList.remove('active');
 }
 
-// Touch handlers for swipe
+// Touch handling
 document.getElementById('cardContainer').addEventListener('touchstart', e => {
   touchStartX = e.changedTouches[0].screenX;
-}, false);
-
+});
 document.getElementById('cardContainer').addEventListener('touchend', e => {
-  touchEndX = e.changedTouches[0].screenX;
-  handleSwipe();
-}, false);
-
-function handleSwipe() {
-  const diff = touchStartX - touchEndX;
-  if (Math.abs(diff) > 50) {
-    if (diff > 0) next();
-    else prev();
-  } else {
-    flip();
-  }
-}
+  const diff = touchStartX - e.changedTouches[0].screenX;
+  if (Math.abs(diff) > 50) { diff > 0 ? next() : prev(); }
+  else { flip(); }
+});
 
 document.getElementById('flipBtn').addEventListener('click', flip);
 document.getElementById('nextBtn').addEventListener('click', next);
@@ -344,17 +776,13 @@ document.getElementById('shuffleBtn').addEventListener('click', shuffle);
 document.getElementById('allBtn').addEventListener('click', showAll);
 document.getElementById('weakBtn').addEventListener('click', showWeak);
 
-// Keyboard support
-document.addEventListener('keydown', (e) => {
+document.addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); flip(); }
   if (e.code === 'ArrowRight') next();
   if (e.code === 'ArrowLeft') prev();
 });
 
-// Service worker registration
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
-}
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 
 updateCard();
 </script>
