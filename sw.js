@@ -1,4 +1,4 @@
-const CACHE_NAME = 'are-study-v1';
+const CACHE_NAME = 'are-study-v2';
 const urlsToCache = [
   '/',
   '/index.html',
