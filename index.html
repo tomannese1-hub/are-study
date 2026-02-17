@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ARE Study">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>ARE PPD Study</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: white;
+  padding: 20px;
+  padding-top: env(safe-area-inset-top, 20px);
+  padding-bottom: env(safe-area-inset-bottom, 20px);
+}
+.header {
+  text-align: center;
+  margin-bottom: 15px;
+  flex-shrink: 0;
+}
+.header h1 { font-size: 1.3rem; opacity: 0.9; }
+.progress {
+  font-size: 0.85rem;
+  opacity: 0.7;
+  margin-top: 6px;
+}
+.category {
+  background: rgba(255,255,255,0.1);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  margin-top: 8px;
+  display: inline-block;
+}
+.card-container {
+  perspective: 1000px;
+  width: 100%;
+  max-width: 400px;
+  flex: 1;
+  max-height: 320px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.card {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card.flipped { transform: rotateY(180deg); }
+.card-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  text-align: center;
+  overflow-y: auto;
+}
+.card-front {
+  background: linear-gradient(145deg, #0f3460 0%, #16213e 100%);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+}
+.card-back {
+  background: linear-gradient(145deg, #1a5f4a 0%, #0d3d2e 100%);
+  border: 1px solid rgba(255,255,255,0.15);
+  transform: rotateY(180deg);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+}
+.card-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  opacity: 0.5;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+.card-text {
+  font-size: 1rem;
+  line-height: 1.5;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-front .card-text { font-weight: 500; }
+.memory-hook {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  margin-top: 12px;
+  font-style: italic;
+  flex-shrink: 0;
+}
+.controls {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 400px;
+  justify-content: center;
+}
+.btn {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  padding: 14px 28px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s;
+  touch-action: manipulation;
+}
+.btn:active {
+  background: rgba(255,255,255,0.25);
+  transform: scale(0.97);
+}
+.btn-nav { padding: 14px 22px; }
+.hint {
+  margin-top: 15px;
+  font-size: 0.75rem;
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+.mode-toggle {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  display: flex;
+  gap: 8px;
+}
+.mode-btn {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+.mode-btn.active {
+  background: rgba(255,255,255,0.25);
+  border-color: rgba(255,255,255,0.4);
+}
+.stats {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  font-size: 0.7rem;
+  opacity: 0.5;
+}
+.swipe-hint {
+  margin-top: 8px;
+  font-size: 0.7rem;
+  opacity: 0.3;
+}
+</style>
+</head>
+<body>
+<div class="stats" id="stats">0 / 0</div>
+<div class="mode-toggle">
+  <button class="mode-btn active" id="allBtn">All</button>
+  <button class="mode-btn" id="weakBtn">Weak</button>
+  <button class="mode-btn" id="shuffleBtn">🔀</button>
+</div>
+
+<div class="header">
+  <h1>📚 ARE PPD</h1>
+  <div class="progress" id="progress">Card 1 of 17</div>
+  <div class="category" id="category">Codes & Area Calculations</div>
+</div>
+
+<div class="card-container" id="cardContainer">
+  <div class="card" id="card">
+    <div class="card-face card-front">
+      <div class="card-label">Question</div>
+      <div class="card-text" id="question">Loading...</div>
+    </div>
+    <div class="card-face card-back">
+      <div class="card-label">Answer</div>
+      <div class="card-text" id="answer">Loading...</div>
+      <div class="memory-hook" id="hook"></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-nav" id="prevBtn">←</button>
+  <button class="btn" id="flipBtn">Flip</button>
+  <button class="btn btn-nav" id="nextBtn">→</button>
+</div>
+
+<div class="hint">Tap card to flip</div>
+<div class="swipe-hint">Swipe left/right to navigate</div>
+
+<script>
+const allCards = [
+  // Codes & Area Calculations
+  { cat: "Codes & Area Calculations", q: "Sprinkler area increase — single-story vs multi-story?", a: "Single-story: 300% increase (4× base)\nMulti-story: 200% increase (3× base)", hook: "Single gets more because fire can't spread up", weak: true },
+  { cat: "Codes & Area Calculations", q: "Frontage increase threshold — when do you get credit?", a: "Must have MORE than 25% of perimeter on public way\nAt exactly 25% → no increase", hook: "25% is the floor, not the start", weak: true },
+  { cat: "Codes & Area Calculations", q: "IBC area calculation formula?", a: "Aa = At × (1 + If/100 + Is)\nAt = tabular base area\nIf = frontage increase %\nIs = sprinkler increase (2 or 3)", hook: "", weak: true },
+  { cat: "Codes & Area Calculations", q: "Occupancy separation A-2 to R-2 — sprinklered vs non?", a: "Sprinklered: 1 hour\nNon-sprinklered: 2 hours", hook: "Sprinklers buy you an hour", weak: true },
+  { cat: "Codes & Area Calculations", q: "Can sprinklers eliminate occupancy separation entirely?", a: "NO. Reduce yes, eliminate no.\nYou always need separation between different occupancy groups.", hook: "", weak: false },
+  { cat: "Codes & Area Calculations", q: "Frontage increase formula (If)?", a: "If = (F/P - 0.25) × 100 / 0.75\nF = frontage length\nP = total perimeter", hook: "Subtract the 25% threshold first", weak: true },
+  
+  // Structural / Lateral
+  { cat: "Structural / Lateral", q: "SDC D — which lateral systems are PROHIBITED?", a: "ALL 'ordinary' systems:\n• Ordinary steel moment frames\n• Ordinary reinforced concrete shear walls\n• Ordinary reinforced masonry", hook: "Nothing ordinary in high seismic", weak: false },
+  { cat: "Structural / Lateral", q: "Moment frame vs braced frame — main tradeoff?", a: "Moment frame: More expensive, clean open bays\nBraced frame: Cheaper, but diagonals conflict with openings", hook: "Moment = money but freedom", weak: false },
+  { cat: "Structural / Lateral", q: "When choose masonry shear walls over steel braced frames?", a: "Low-rise, simple layouts, where walls don't interrupt program\nNOT for offices needing open floor plans", hook: "", weak: false },
+  
+  // Building Envelope
+  { cat: "Building Envelope", q: "Vapor retarder location in HEATING climate?", a: "Warm side (interior side) of insulation\nPrevents interior moisture from reaching cold zones", hook: "Heating = inside is warm = VR inside", weak: true },
+  { cat: "Building Envelope", q: "Vapor retarder location in COOLING climate?", a: "Cold side (exterior side) of insulation\nPrevents exterior humidity from reaching cool interior zones", hook: "Cooling = outside is warm = VR outside", weak: true },
+  { cat: "Building Envelope", q: "Secondary roof drain (scupper) — where set?", a: "At the maximum water depth used to calculate structural load\nNOT at same level as primary", hook: "Scupper = safety valve before overload", weak: true },
+  { cat: "Building Envelope", q: "Primary vs secondary roof drainage — why both?", a: "Primary: normal drainage\nSecondary: overflow if primary clogs\nSecondary must handle 100% of flow", hook: "Redundancy prevents collapse", weak: true },
+  
+  // Contract Admin
+  { cat: "Contract Admin", q: "Contractor submits substitution — first action?", a: "Request additional information\n(warranty, installer quals, compatibility, lead time)\nDon't reject outright, don't accept blindly", hook: "Gather info before deciding", weak: false },
+  { cat: "Contract Admin", q: "Who evaluates substitutions — architect or owner?", a: "Architect evaluates and recommends\nOwner makes final decision on cost\nArchitect doesn't just forward without analysis", hook: "Architect advises, owner decides", weak: false },
+  
+  // Site & Accessibility
+  { cat: "Site & Accessibility", q: "Maximum ADA ramp slope?", a: "1:12 (8.33%)", hook: "1 inch rise per 12 inches run", weak: true },
+  { cat: "Site & Accessibility", q: "Maximum ADA cross-slope?", a: "1:48 (2%)", hook: "Cross-slope is much flatter", weak: true },
+  { cat: "Site & Accessibility", q: "Minimum accessible door width?", a: "32 inches clear opening", hook: "", weak: false },
+  { cat: "Site & Accessibility", q: "Minimum corridor width?", a: "44 inches (36 if <50 occupants)", hook: "", weak: false },
+  
+  // Project Integration
+  { cat: "Project Integration", q: "Flood zone mixed-use — best design response?", a: "Ground floor: flood-resistant materials for retail\nUpper floors: elevate residential above BFE\nNOT elevate entire building on piles", hook: "Let water in below, live above", weak: true },
+  { cat: "Project Integration", q: "Walkable neighborhood — best street pattern?", a: "Modified grid with short blocks (300-400 ft)\nMid-block pedestrian connections\nCentral green space", hook: "Short blocks = more intersections = slower traffic", weak: true },
+  { cat: "Project Integration", q: "Architect discovers hazardous materials during renovation — first action?", a: "Notify owner and recommend qualified environmental consultant\nNEVER specify abatement yourself", hook: "You're not qualified for hazmat", weak: false }
+];
+
+let cards = [...allCards];
+let currentIndex = 0;
+let isFlipped = false;
+let touchStartX = 0;
+let touchEndX = 0;
+let correct = 0;
+let total = 0;
+
+const card = document.getElementById('card');
+const question = document.getElementById('question');
+const answer = document.getElementById('answer');
+const hook = document.getElementById('hook');
+const progress = document.getElementById('progress');
+const category = document.getElementById('category');
+const stats = document.getElementById('stats');
+
+function updateCard() {
+  const c = cards[currentIndex];
+  question.textContent = c.q;
+  answer.innerHTML = c.a.replace(/\n/g, '<br>');
+  hook.textContent = c.hook ? '💡 ' + c.hook : '';
+  category.textContent = c.cat;
+  progress.textContent = `Card ${currentIndex + 1} of ${cards.length}`;
+  if (isFlipped) {
+    card.classList.remove('flipped');
+    isFlipped = false;
+  }
+}
+
+function flip() {
+  card.classList.toggle('flipped');
+  isFlipped = !isFlipped;
+}
+
+function next() {
+  currentIndex = (currentIndex + 1) % cards.length;
+  updateCard();
+}
+
+function prev() {
+  currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+  updateCard();
+}
+
+function shuffle() {
+  cards = [...cards].sort(() => Math.random() - 0.5);
+  currentIndex = 0;
+  updateCard();
+}
+
+function showAll() {
+  cards = [...allCards];
+  currentIndex = 0;
+  updateCard();
+  document.getElementById('allBtn').classList.add('active');
+  document.getElementById('weakBtn').classList.remove('active');
+}
+
+function showWeak() {
+  cards = allCards.filter(c => c.weak);
+  currentIndex = 0;
+  updateCard();
+  document.getElementById('weakBtn').classList.add('active');
+  document.getElementById('allBtn').classList.remove('active');
+}
+
+// Touch handlers for swipe
+document.getElementById('cardContainer').addEventListener('touchstart', e => {
+  touchStartX = e.changedTouches[0].screenX;
+}, false);
+
+document.getElementById('cardContainer').addEventListener('touchend', e => {
+  touchEndX = e.changedTouches[0].screenX;
+  handleSwipe();
+}, false);
+
+function handleSwipe() {
+  const diff = touchStartX - touchEndX;
+  if (Math.abs(diff) > 50) {
+    if (diff > 0) next();
+    else prev();
+  } else {
+    flip();
+  }
+}
+
+document.getElementById('flipBtn').addEventListener('click', flip);
+document.getElementById('nextBtn').addEventListener('click', next);
+document.getElementById('prevBtn').addEventListener('click', prev);
+document.getElementById('shuffleBtn').addEventListener('click', shuffle);
+document.getElementById('allBtn').addEventListener('click', showAll);
+document.getElementById('weakBtn').addEventListener('click', showWeak);
+
+// Keyboard support
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); flip(); }
+  if (e.code === 'ArrowRight') next();
+  if (e.code === 'ArrowLeft') prev();
+});
+
+// Service worker registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+
+updateCard();
+</script>
+</body>
+</html>
