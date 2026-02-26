@@ -1,7 +1,7 @@
 {
-  "name": "ARE PPD Study",
+  "name": "ARE Study",
   "short_name": "ARE Study",
-  "description": "Flashcard study app for ARE PPD exam prep",
+  "description": "Multi-division flashcard study app for ARE exam prep",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#1a1a2e",

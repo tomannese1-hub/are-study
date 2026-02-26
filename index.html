@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=3">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=3">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
-<title>ARE PPD Study</title>
+<title>ARE Study</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
@@ -23,13 +23,46 @@ body {
   color: white;
 }
 
+/* Division Selector */
+.division-bar {
+  display: flex;
+  gap: 6px;
+  padding: 12px 12px 0;
+  padding-top: calc(env(safe-area-inset-top, 12px) + 8px);
+  background: rgba(0,0,0,0.2);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+.division-bar::-webkit-scrollbar { display: none; }
+.div-pill {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.5);
+  padding: 6px 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  border-radius: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.div-pill.active {
+  background: rgba(125, 211, 192, 0.2);
+  border-color: rgba(125, 211, 192, 0.4);
+  color: #7dd3c0;
+}
+
 /* Navigation */
 .nav {
   display: flex;
   justify-content: center;
   gap: 0;
-  padding: 15px 20px;
-  padding-top: calc(env(safe-area-inset-top, 15px) + 10px);
+  padding: 10px 20px;
   background: rgba(0,0,0,0.2);
 }
 .nav-btn {
@@ -56,7 +89,7 @@ body {
 #cards-section {
   align-items: center;
   padding: 20px;
-  height: calc(100vh - 60px);
+  height: calc(100vh - 105px);
   overflow: hidden;
 }
 .header { text-align: center; margin-bottom: 15px; }
@@ -161,12 +194,26 @@ body {
 }
 .mode-btn.active { background: rgba(255,255,255,0.25); }
 
+/* Coming Soon Badge */
+.coming-soon {
+  display: inline-block;
+  background: rgba(255,170,100,0.2);
+  border: 1px solid rgba(255,170,100,0.3);
+  color: #ffaa64;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.6rem;
+  font-weight: 600;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
 /* Articles Section */
 #articles-section {
   padding: 20px;
   padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 20px);
   overflow-y: auto;
-  height: calc(100vh - 60px);
+  height: calc(100vh - 105px);
 }
 .articles-list { max-width: 500px; margin: 0 auto; }
 .article-card {
@@ -195,7 +242,7 @@ body {
   padding: 20px;
   padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 20px);
   overflow-y: auto;
-  height: calc(100vh - 60px);
+  height: calc(100vh - 105px);
 }
 .reader-content {
   max-width: 500px;
@@ -230,7 +277,7 @@ body {
   color: #7dd3c0;
 }
 .reader-body p { margin-bottom: 14px; }
-.reader-body ul {
+.reader-body ul, .reader-body ol {
   margin: 12px 0;
   padding-left: 20px;
 }
@@ -257,9 +304,25 @@ body {
   margin: 16px 0;
   border-radius: 0 8px 8px 0;
 }
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  opacity: 0.5;
+}
+.empty-state .icon { font-size: 2rem; margin-bottom: 12px; }
 </style>
 </head>
 <body>
+
+<!-- DIVISION SELECTOR -->
+<div class="division-bar" id="divisionBar">
+  <button class="div-pill active" data-div="PPD">PPD</button>
+  <button class="div-pill" data-div="PDD">PDD</button>
+  <button class="div-pill" data-div="CE">CE</button>
+  <button class="div-pill" data-div="PCM">PCM</button>
+  <button class="div-pill" data-div="PJM">PJM</button>
+  <button class="div-pill" data-div="PA">PA</button>
+</div>
 
 <nav class="nav">
   <button class="nav-btn active" onclick="showSection('cards')">Cards</button>
@@ -275,7 +338,7 @@ body {
   </div>
   
   <div class="header">
-    <h1>📚 ARE PPD</h1>
+    <h1 id="divTitle">📚 ARE PPD</h1>
     <div class="progress" id="progress">Card 1 of 22</div>
     <div class="category" id="category">Loading...</div>
   </div>
@@ -318,8 +381,19 @@ body {
 </div>
 
 <script>
-// ============ FLASHCARD DATA ============
-const allCards = [
+// ============ DIVISION CONFIG ============
+const divisions = {
+  PPD: { name: "Project Planning & Design", emoji: "📚", stub: false },
+  PDD: { name: "Project Development & Documents", emoji: "📐", stub: true },
+  CE:  { name: "Construction & Evaluation", emoji: "🏗️", stub: true },
+  PCM: { name: "Project Management", emoji: "📊", stub: false },
+  PJM: { name: "Practice Management", emoji: "💼", stub: true },
+  PA:  { name: "Programming & Analysis", emoji: "📏", stub: true }
+};
+
+// ============ FLASHCARD DATA BY DIVISION ============
+const cardsByDivision = {
+PPD: [
   { cat: "Codes & Area Calculations", q: "Sprinkler area increase — single-story vs multi-story?", a: "Single-story: 300% increase (4× base)\nMulti-story: 200% increase (3× base)", hook: "Single gets more because fire can't spread up", weak: true },
   { cat: "Codes & Area Calculations", q: "Frontage increase threshold — when do you get credit?", a: "Must have MORE than 25% of perimeter on public way\nAt exactly 25% → no increase", hook: "25% is the floor, not the start", weak: true },
   { cat: "Codes & Area Calculations", q: "IBC area calculation formula?", a: "Aa = At × (1 + If/100 + Is)\nAt = tabular base area\nIf = frontage increase %\nIs = sprinkler increase (2 or 3)", hook: "", weak: true },
@@ -342,12 +416,62 @@ const allCards = [
   { cat: "Project Integration", q: "Flood zone mixed-use — best design response?", a: "Ground floor: flood-resistant materials for retail\nUpper floors: elevate residential above BFE\nNOT elevate entire building on piles", hook: "Let water in below, live above", weak: true },
   { cat: "Project Integration", q: "Walkable neighborhood — best street pattern?", a: "Modified grid with short blocks (300-400 ft)\nMid-block pedestrian connections\nCentral green space", hook: "Short blocks = more intersections = slower traffic", weak: true },
   { cat: "Project Integration", q: "Architect discovers hazardous materials — first action?", a: "Notify owner and recommend qualified environmental consultant\nNEVER specify abatement yourself", hook: "You're not qualified for hazmat", weak: false }
-];
+],
 
-// ============ ARTICLES DATA ============
-const articles = [
+PCM: [
+  { cat: "Scheduling", q: "What is the critical path?", a: "The longest sequence of dependent activities that determines minimum project duration.\nAny delay on the critical path delays the entire project.", hook: "Critical = zero float", weak: true },
+  { cat: "Scheduling", q: "What is float (slack)?", a: "The amount of time an activity can be delayed without delaying the project.\nTotal float: delay without affecting project end date\nFree float: delay without affecting the NEXT activity", hook: "Float = breathing room", weak: true },
+  { cat: "Scheduling", q: "Fast-tracking vs crashing — what's the difference?", a: "Fast-tracking: Overlap activities that were sequential (adds RISK)\nCrashing: Add resources to shorten duration (adds COST)\nFast-track first, crash if needed", hook: "Fast = parallel, Crash = money", weak: true },
+  { cat: "Cost Estimation", q: "Parametric vs detailed cost estimating?", a: "Parametric: Uses unit costs ($/SF, $/room) — early design phases\nDetailed (quantity survey): Counts actual quantities × unit prices — CD phase\nAssembly: Groups related items (wall assembly = studs+GWB+insulation)", hook: "Parametric = rough, Detailed = precise", weak: true },
+  { cat: "Cost Estimation", q: "What are construction contingencies for?", a: "Design contingency: Covers incomplete design (decreases as design progresses)\nConstruction contingency: Covers unforeseen field conditions\nOwner contingency: Covers owner-requested changes", hook: "Different contingencies for different unknowns", weak: false },
+  { cat: "Earned Value", q: "EVM: What are PV, EV, and AC?", a: "PV (Planned Value): Budgeted cost of work SCHEDULED\nEV (Earned Value): Budgeted cost of work PERFORMED\nAC (Actual Cost): Actual cost of work PERFORMED", hook: "PV = plan, EV = done, AC = spent", weak: true },
+  { cat: "Earned Value", q: "CPI and SPI — formulas and meaning?", a: "CPI = EV / AC (Cost Performance Index)\n>1 = under budget, <1 = over budget\nSPI = EV / PV (Schedule Performance Index)\n>1 = ahead of schedule, <1 = behind", hook: "Both: >1 good, <1 bad. EV is always on top.", weak: true },
+  { cat: "Earned Value", q: "Cost variance and schedule variance formulas?", a: "CV = EV - AC (positive = under budget)\nSV = EV - PV (positive = ahead of schedule)\nBoth use EV as the baseline — subtract from it", hook: "EV minus the other one", weak: true },
+  { cat: "Change Orders", q: "Change order process — correct sequence?", a: "1. Issue identified (RFI, field condition, owner request)\n2. Architect reviews and recommends\n3. Contractor prices the change\n4. Owner approves/negotiates\n5. Change order executed\n6. Schedule of values updated", hook: "Identify → Review → Price → Approve → Execute", weak: false },
+  { cat: "Change Orders", q: "Construction Change Directive (CCD) vs Change Order?", a: "CCD: Owner can direct work to proceed WITHOUT contractor agreement on cost\nChange Order: Requires agreement from owner, architect, AND contractor\nCCD used when time is critical and negotiation would cause delay", hook: "CCD = do it now, argue price later", weak: true },
+  { cat: "Submittals & RFIs", q: "Architect's role in submittal review?", a: "Review for conformance with DESIGN INTENT only\nDo NOT check dimensions, quantities, or fabrication details\nStamp: Approved / Approved as Noted / Revise & Resubmit / Rejected", hook: "Design intent, not shop detail", weak: true },
+  { cat: "Submittals & RFIs", q: "RFI — who initiates and what triggers one?", a: "Contractor initiates when documents are unclear, conflicting, or missing info\nArchitect responds with clarification\nRFIs should NOT be used for substitution requests or change orders", hook: "RFI = I'm confused, please clarify", weak: false },
+  { cat: "Delivery Methods", q: "Design-Bid-Build (DBB) — key characteristics?", a: "Sequential: Design complete → Bid → Build\nOwner holds separate contracts with architect and contractor\nLowest responsible bidder typically selected\nMost common traditional method", hook: "Linear and separate", weak: false },
+  { cat: "Delivery Methods", q: "Design-Build (DB) — key characteristics?", a: "Single entity responsible for BOTH design and construction\nOwner has one contract (single point of responsibility)\nFaster delivery (design and construction overlap)\nLess owner control over design details", hook: "One contract, one throat to choke", weak: true },
+  { cat: "Delivery Methods", q: "CM-at-Risk vs CM-Agency?", a: "CM-at-Risk: CM holds trade contracts, guarantees GMP, takes risk\nCM-Agency: CM advises owner, owner holds trade contracts, CM has no risk\nAt-Risk = contractor role; Agency = consultant role", hook: "At-Risk has skin in the game", weak: true },
+  { cat: "Delivery Methods", q: "IPD (Integrated Project Delivery) — what makes it different?", a: "Multi-party agreement (owner + architect + contractor)\nShared risk AND shared reward\nEarly involvement of all parties\nDecisions made collaboratively, not hierarchically", hook: "All in it together — win or lose", weak: false },
+  { cat: "Payment", q: "Schedule of values — what is it?", a: "Contractor's breakdown of contract sum into line items\nBasis for monthly pay applications\nArchitect reviews for front-loading (inflated early values)\nSubmitted before first pay application", hook: "The budget breakdown for getting paid", weak: true },
+  { cat: "Payment", q: "Retainage — purpose and typical amount?", a: "Typically 5-10% withheld from each payment\nPurpose: Ensure contractor completes all work\nReleased at substantial completion (often reduced to 5% earlier)\nProtects owner from incomplete work", hook: "Holding back to keep them honest", weak: false },
+  { cat: "Closeout", q: "Substantial completion vs final completion?", a: "Substantial completion: Owner can use for intended purpose, punch list issued\nFinal completion: ALL work done including punch list, all closeout docs submitted\nWarranties typically start at SUBSTANTIAL completion", hook: "Substantial = usable, Final = done-done", weak: true },
+  { cat: "Closeout", q: "What are liquidated damages?", a: "Pre-agreed daily amount contractor pays if project is late\nSet at time of contract (not after)\nMust be reasonable estimate of actual damages\nNot a penalty — a forecast of real loss", hook: "Late fee, agreed upfront", weak: false },
+  { cat: "Bonds", q: "Three types of construction bonds?", a: "Bid bond: Guarantees bidder will honor their bid\nPerformance bond: Guarantees contractor will complete work\nPayment bond: Guarantees contractor will pay subs and suppliers\nAll issued by surety company", hook: "Bid, Perform, Pay — in project order", weak: true }
+],
+
+PDD: [
+  { cat: "Coming Soon", q: "What is the purpose of construction documents?", a: "To communicate the design intent clearly enough for accurate bidding and construction.\nCDs define scope, quality, and configuration of work.", hook: "🚧 More PDD cards coming soon", weak: false },
+  { cat: "Coming Soon", q: "What's the relationship between drawings and specifications?", a: "Drawings show LOCATION, QUANTITY, and CONFIGURATION\nSpecs define QUALITY, STANDARDS, and EXECUTION\nSpecs take precedence when they conflict", hook: "🚧 More PDD cards coming soon", weak: false },
+  { cat: "Coming Soon", q: "What is CSI MasterFormat?", a: "Organizational system for construction specifications\n50 divisions (00-49)\nDivision 01: General Requirements\nDivisions 02-49: Technical sections by trade", hook: "🚧 More PDD cards coming soon", weak: false }
+],
+
+CE: [
+  { cat: "Coming Soon", q: "What is the architect's role during construction?", a: "Observe construction for general conformance with contract documents\nReview submittals and RFIs\nIssue certificates of payment\nNOT supervise or direct the contractor's work", hook: "🚧 More CE cards coming soon", weak: false },
+  { cat: "Coming Soon", q: "Observation vs inspection — what's the difference?", a: "Observation: Architect's periodic site visits for general conformance\nInspection: Detailed examination by special inspectors for code compliance\nArchitect does NOT inspect — important legal distinction", hook: "🚧 More CE cards coming soon", weak: false },
+  { cat: "Coming Soon", q: "What triggers a punch list?", a: "Issued at substantial completion\nLists minor items to be completed or corrected\nDoes NOT include incomplete major systems\nContractor must complete before final payment", hook: "🚧 More CE cards coming soon", weak: false }
+],
+
+PJM: [
+  { cat: "Coming Soon", q: "What does an architect's professional liability insurance cover?", a: "Negligent acts, errors, and omissions in professional services\nDoes NOT cover intentional wrongdoing or contractual guarantees\nClaims-made policy: Must be active when claim is filed", hook: "🚧 More PJM cards coming soon", weak: false },
+  { cat: "Coming Soon", q: "What are the main fee structures for architectural services?", a: "Stipulated sum (lump sum): Fixed fee\nPercentage of construction cost: Scales with project size\nHourly: Time-based billing\nMultiple of direct personnel expense: Salary × multiplier", hook: "🚧 More PJM cards coming soon", weak: false },
+  { cat: "Coming Soon", q: "What is standard of care?", a: "The level of skill and diligence ordinarily exercised by architects in the same community under similar circumstances.\nNOT perfection — reasonable professional judgment.", hook: "🚧 More PJM cards coming soon", weak: false }
+],
+
+PA: [
+  { cat: "Coming Soon", q: "What is a building program?", a: "Document defining the client's requirements: spaces, sizes, adjacencies, and relationships.\nBasis for all design decisions that follow.", hook: "🚧 More PA cards coming soon", weak: false },
+  { cat: "Coming Soon", q: "Net vs gross square footage?", a: "Net SF: Usable/assignable area within rooms\nGross SF: Total area including walls, circulation, mechanical\nEfficiency ratio = Net / Gross (typically 60-80%)", hook: "🚧 More PA cards coming soon", weak: false },
+  { cat: "Coming Soon", q: "What is a site analysis?", a: "Investigation of physical, legal, and contextual conditions:\nTopography, climate, access, zoning, utilities, views, solar orientation\nInforms building placement and design strategy", hook: "🚧 More PA cards coming soon", weak: false }
+]
+};
+
+// ============ ARTICLES DATA BY DIVISION ============
+const articlesByDivision = {
+PPD: [
   {
-    id: 1,
+    id: "ppd-1",
     title: "IBC Area Calculations: The Complete Method",
     tag: "Codes & Regulations",
     preview: "Master the formula that controls building size. Most-tested PPD concept.",
@@ -391,16 +515,9 @@ const articles = [
 <li>2 stories, fully sprinklered</li>
 <li>30% of perimeter on public way</li>
 </ul>
-<p><strong>Step 1: Sprinkler increase</strong><br>
-Multi-story → Is = 2</p>
-<p><strong>Step 2: Frontage increase</strong><br>
-If = [(0.30) - 0.25] × 100 / 0.75<br>
-If = [0.05] × 133.33<br>
-If = 6.67%</p>
-<p><strong>Step 3: Apply formula</strong><br>
-Aa = 23,000 × (1 + 6.67/100 + 2)<br>
-Aa = 23,000 × 3.0667<br>
-Aa = <strong>70,533 SF per floor</strong></p>
+<p><strong>Step 1: Sprinkler increase</strong><br>Multi-story → Is = 2</p>
+<p><strong>Step 2: Frontage increase</strong><br>If = [(0.30) - 0.25] × 100 / 0.75<br>If = [0.05] × 133.33<br>If = 6.67%</p>
+<p><strong>Step 3: Apply formula</strong><br>Aa = 23,000 × (1 + 6.67/100 + 2)<br>Aa = 23,000 × 3.0667<br>Aa = <strong>70,533 SF per floor</strong></p>
 
 <h2>Exam Tips</h2>
 <ul>
@@ -408,11 +525,10 @@ Aa = <strong>70,533 SF per floor</strong></p>
 <li>Watch for "exactly 25%" traps — that gives you zero frontage increase</li>
 <li>Remember single vs multi-story sprinkler values (3 vs 2)</li>
 <li>The formula is on the reference — but you need to be FAST with it</li>
-</ul>
-`
+</ul>`
   },
   {
-    id: 2,
+    id: "ppd-2",
     title: "Vapor Retarders: Location Logic",
     tag: "Building Envelope",
     preview: "Stop memorizing, start understanding. Climate determines everything.",
@@ -427,14 +543,12 @@ Aa = <strong>70,533 SF per floor</strong></p>
 <p>Moisture wants to move: <strong>inside → outside</strong></p>
 <p>Place vapor retarder on: <strong>WARM SIDE (interior)</strong></p>
 <div class="tip">Memory: "Heating climate = inside is warm = VR inside"</div>
-<p>This stops interior moisture before it reaches the cold exterior sheathing where it would condense.</p>
 
 <h2>Cooling Climate (Hot/Humid Outside)</h2>
 <p>Exterior is warm and humid. Interior is cool (air conditioned) and dry.</p>
 <p>Moisture wants to move: <strong>outside → inside</strong></p>
 <p>Place vapor retarder on: <strong>WARM SIDE (exterior)</strong></p>
 <div class="tip">Memory: "Cooling climate = outside is warm = VR outside"</div>
-<p>This stops humid exterior air before it reaches the cool interior wall cavity.</p>
 
 <h2>Mixed Climates</h2>
 <p>Some climates are tricky — hot humid summers, cold winters. Options:</p>
@@ -453,11 +567,10 @@ Aa = <strong>70,533 SF per floor</strong></p>
 </ul>
 
 <h2>The One Rule</h2>
-<p>Vapor retarder goes on the <strong>warm side</strong> of insulation. Always. Figure out which side is warm, and you've got your answer.</p>
-`
+<p>Vapor retarder goes on the <strong>warm side</strong> of insulation. Always. Figure out which side is warm, and you've got your answer.</p>`
   },
   {
-    id: 3,
+    id: "ppd-3",
     title: "Construction Types: Table 601 Decoded",
     tag: "Codes & Regulations",
     preview: "Types I through V — what burns, what doesn't, and why it matters.",
@@ -467,7 +580,6 @@ Aa = <strong>70,533 SF per floor</strong></p>
 <p>The IBC categorizes construction into five types based on the fire-resistance rating of structural elements. Higher numbers = less fire protection = smaller/lower buildings allowed.</p>
 
 <h2>The Five Types</h2>
-
 <p><strong>Type I (IA, IB) — Noncombustible, Protected</strong></p>
 <ul>
 <li>All structural elements are noncombustible AND have fire-resistance ratings</li>
@@ -515,19 +627,10 @@ Aa = <strong>70,533 SF per floor</strong></p>
 <li>Type V: Combustible throughout</li>
 <li>"A" subtypes: Have fire-resistance ratings</li>
 <li>"B" subtypes: 0-hour (no rating required)</li>
-</ul>
-
-<h2>What the Exam Tests</h2>
-<ul>
-<li>Type II-B = 0-hour structural frame (no rating)</li>
-<li>Type III = brick-and-wood (exterior NC, interior combustible)</li>
-<li>Type IV heavy timber minimum dimensions</li>
-<li>Construction type affects allowable height/area (Tables 504, 506)</li>
-</ul>
-`
+</ul>`
   },
   {
-    id: 4,
+    id: "ppd-4",
     title: "Roof Drainage: Primary + Secondary Systems",
     tag: "Building Envelope",
     preview: "Why overflow scuppers exist and where to put them.",
@@ -535,7 +638,6 @@ Aa = <strong>70,533 SF per floor</strong></p>
     body: `
 <h2>The Problem</h2>
 <p>Flat roofs collect water. If drains clog (leaves, debris, ice), water accumulates. Water is heavy (62.4 pcf). Enough water = structural failure = roof collapse.</p>
-<p>This has killed people. The code takes it seriously.</p>
 
 <h2>Primary Drainage</h2>
 <p>Normal roof drains that handle everyday rainfall. Set at low points, connected to storm sewer or detention.</p>
@@ -549,10 +651,8 @@ Aa = <strong>70,533 SF per floor</strong></p>
 <p>The secondary system must be sized to handle <strong>100% of the design rainfall</strong> — not a fraction, the FULL flow.</p>
 
 <h2>The Critical Question: Height</h2>
-<p>Where do you set the secondary drain/scupper?</p>
-<div class="formula">At the MAXIMUM water depth used to calculate structural load</div>
-<p>The structure is designed to hold a certain depth of water (the "hydraulic head"). The scupper should kick in RIGHT BEFORE that limit is reached.</p>
-<div class="warning">Common trap: Setting secondary drains at the SAME level as primary. This defeats the purpose — both systems drain simultaneously, so there's no backup if primary clogs.</div>
+<div class="formula">Set secondary at the MAXIMUM water depth used to calculate structural load</div>
+<div class="warning">Common trap: Setting secondary drains at the SAME level as primary. This defeats the purpose.</div>
 
 <h2>Logic Flow</h2>
 <ol>
@@ -561,19 +661,10 @@ Aa = <strong>70,533 SF per floor</strong></p>
 <li>Water reaches secondary scupper height</li>
 <li>Scupper overflows water off the roof (often visibly down the building face)</li>
 <li>This alerts building owner AND prevents exceeding structural capacity</li>
-</ol>
-
-<h2>Exam Application</h2>
-<p>When they ask about scupper height, the answer involves:</p>
-<ul>
-<li>Structural design water depth (hydraulic head)</li>
-<li>NOT same level as primary</li>
-<li>NOT an arbitrary height like "2 inches above roof"</li>
-</ul>
-`
+</ol>`
   },
   {
-    id: 5,
+    id: "ppd-5",
     title: "ADA Slopes: The Numbers That Matter",
     tag: "Site & Accessibility",
     preview: "Four numbers. Know them cold.",
@@ -582,30 +673,16 @@ Aa = <strong>70,533 SF per floor</strong></p>
 <h2>Ramp Slope</h2>
 <div class="formula">Maximum: 1:12 (8.33%)</div>
 <p>This means 1 inch of rise for every 12 inches of run. A 30-inch rise requires a 30-foot ramp minimum.</p>
-<div class="tip">Memory: "1:12" — one foot rise, twelve feet run.</div>
 
 <h2>Cross Slope</h2>
 <div class="formula">Maximum: 1:48 (2.08%)</div>
 <p>Cross slope is the slope perpendicular to the direction of travel. Much flatter than the running slope.</p>
-<p>This applies to:</p>
-<ul>
-<li>Accessible routes</li>
-<li>Ramp surfaces (cross-slope, not running slope)</li>
-<li>Ground surfaces within accessible areas</li>
-</ul>
 
 <h2>Walking Surface (Non-Ramp)</h2>
 <div class="formula">Maximum: 1:20 (5%)</div>
 <p>If a walking surface exceeds 1:20, it's legally a RAMP and needs handrails, landings, etc.</p>
 
-<h2>The Comparison</h2>
-<ul>
-<li><strong>Ramp running slope:</strong> 1:12 max</li>
-<li><strong>Walking surface:</strong> 1:20 max (steeper = becomes a ramp)</li>
-<li><strong>Cross slope (anything):</strong> 1:48 max</li>
-</ul>
-
-<h2>Other Key Dimensions</h2>
+<h2>Key Dimensions</h2>
 <ul>
 <li><strong>Door clear width:</strong> 32 inches minimum</li>
 <li><strong>Corridor width:</strong> 44 inches (36 if <50 occupants)</li>
@@ -614,74 +691,362 @@ Aa = <strong>70,533 SF per floor</strong></p>
 </ul>
 
 <h2>Exam Strategy</h2>
-<p>These numbers appear constantly. Know them instantly:</p>
-<ul>
-<li>1:12 — ramp</li>
-<li>1:48 — cross slope</li>
-<li>32" — door</li>
-<li>44" — corridor</li>
-</ul>
-`
+<p>Know these instantly: 1:12 (ramp), 1:48 (cross slope), 32" (door), 44" (corridor).</p>`
   },
   {
-    id: 6,
+    id: "ppd-6",
     title: "Substitution Requests: The Architect's Role",
     tag: "Contract Admin",
     preview: "What you can do, what you can't, and why owners decide.",
     time: "4 min",
     body: `
 <h2>The Scenario</h2>
-<p>Contractor wants to use a different product than specified. Maybe it's cheaper, faster to get, or they have a relationship with the vendor. They submit a substitution request.</p>
-<p>What do you do?</p>
+<p>Contractor wants to use a different product than specified. They submit a substitution request. What do you do?</p>
 
 <h2>Step 1: Request Information</h2>
-<p>Before accepting OR rejecting, gather data:</p>
 <ul>
 <li>Product specs and performance data</li>
 <li>Manufacturer warranty terms</li>
 <li>Installer qualifications</li>
 <li>Compatibility with other specified systems</li>
 <li>Lead time / availability</li>
-<li>Cost comparison (if relevant to owner)</li>
+<li>Cost comparison</li>
 </ul>
 <div class="warning">Don't reject outright (too hasty), don't accept blindly (no due diligence). Gather information first.</div>
 
 <h2>Step 2: Evaluate Equivalence</h2>
-<p>Compare the substitution against:</p>
-<ul>
-<li>Design intent</li>
-<li>Performance requirements in specs</li>
-<li>Aesthetic requirements</li>
-<li>System compatibility</li>
-<li>Long-term durability and maintenance</li>
-</ul>
+<p>Compare against design intent, performance requirements, aesthetics, compatibility, durability.</p>
 
 <h2>Step 3: Recommend to Owner</h2>
-<p>Here's the key point:</p>
 <div class="tip">The architect EVALUATES and RECOMMENDS. The owner DECIDES.</div>
-<p>You don't have authority to approve substitutions — you advise. The owner makes the final call, especially on anything affecting cost.</p>
-
-<h2>What NOT to Do</h2>
-<ul>
-<li>Don't approve without owner involvement</li>
-<li>Don't reject without evaluation</li>
-<li>Don't just "forward to owner" without your analysis</li>
-<li>Don't demand additional warranties without owner buy-in on cost implications</li>
-</ul>
-
-<h2>Exam Answers</h2>
-<p>When they ask "first action" on a substitution:</p>
-<ul>
-<li>✓ Request additional information</li>
-<li>✓ Review and evaluate</li>
-<li>✓ Make recommendation to owner</li>
-<li>✗ Approve (not your authority)</li>
-<li>✗ Reject immediately (premature)</li>
-<li>✗ Accept because it "meets specs" (need full evaluation)</li>
-</ul>
-`
+<p>You don't have authority to approve substitutions — you advise. The owner makes the final call.</p>`
   }
-];
+],
+
+PCM: [
+  {
+    id: "pcm-1",
+    title: "Earned Value Management: The Complete Guide",
+    tag: "Cost Control",
+    preview: "CPI, SPI, variances — the math that tells you if a project is in trouble.",
+    time: "8 min",
+    body: `
+<h2>What Is EVM?</h2>
+<p>Earned Value Management is a method for measuring project performance by comparing planned progress, actual progress, and actual costs. It answers two questions: <strong>Are we on schedule?</strong> and <strong>Are we on budget?</strong></p>
+
+<h2>The Three Measurements</h2>
+<div class="formula">PV (Planned Value) = Budgeted cost of work SCHEDULED</div>
+<p>What you planned to have done by now, in dollar terms.</p>
+
+<div class="formula">EV (Earned Value) = Budgeted cost of work PERFORMED</div>
+<p>What you actually got done, valued at budgeted rates. This is the key number — it bridges schedule and cost.</p>
+
+<div class="formula">AC (Actual Cost) = Actual cost of work PERFORMED</div>
+<p>What you actually spent to do the work.</p>
+
+<h2>Variances — Are We OK?</h2>
+<div class="formula">Cost Variance: CV = EV - AC</div>
+<p>Positive = under budget. Negative = over budget.</p>
+<div class="formula">Schedule Variance: SV = EV - PV</div>
+<p>Positive = ahead of schedule. Negative = behind.</p>
+<div class="tip">Memory: EV is always the first term. Subtract whatever you're measuring against.</div>
+
+<h2>Performance Indices</h2>
+<div class="formula">CPI = EV / AC (Cost Performance Index)</div>
+<p>CPI > 1.0 = getting more value per dollar spent (good)<br>CPI < 1.0 = spending more than planned per unit of work (bad)</p>
+
+<div class="formula">SPI = EV / PV (Schedule Performance Index)</div>
+<p>SPI > 1.0 = ahead of schedule<br>SPI < 1.0 = behind schedule</p>
+<div class="tip">Both indices: EV on top. Greater than 1 = good. Less than 1 = bad.</div>
+
+<h2>Worked Example</h2>
+<p>A project at month 6:</p>
+<ul>
+<li>PV = $500,000 (planned to have $500K of work done)</li>
+<li>EV = $450,000 (actually completed $450K worth of work)</li>
+<li>AC = $520,000 (spent $520K doing it)</li>
+</ul>
+<p><strong>CV</strong> = $450K - $520K = <strong>-$70,000</strong> (over budget)</p>
+<p><strong>SV</strong> = $450K - $500K = <strong>-$50,000</strong> (behind schedule)</p>
+<p><strong>CPI</strong> = $450K / $520K = <strong>0.87</strong> (getting 87¢ of value per $1 spent)</p>
+<p><strong>SPI</strong> = $450K / $500K = <strong>0.90</strong> (90% of planned progress)</p>
+<div class="warning">This project is in trouble on both fronts. CPI below 0.90 rarely recovers without major intervention.</div>
+
+<h2>Estimate at Completion (EAC)</h2>
+<div class="formula">EAC = BAC / CPI</div>
+<p>Where BAC = Budget at Completion (total project budget). This forecasts final cost based on current performance.</p>
+
+<h2>Exam Strategy</h2>
+<ul>
+<li>Know the formulas cold — they WILL test calculation</li>
+<li>EV is always the numerator (indices) or first term (variances)</li>
+<li>> 1 and positive = good; < 1 and negative = bad</li>
+<li>CPI is the most reliable predictor of final cost</li>
+</ul>`
+  },
+  {
+    id: "pcm-2",
+    title: "Project Delivery Methods Compared",
+    tag: "Delivery Methods",
+    preview: "DBB, DB, CM-at-Risk, IPD — when to use each and why.",
+    time: "7 min",
+    body: `
+<h2>Why Delivery Method Matters</h2>
+<p>The delivery method defines the contractual relationships, risk allocation, and sequence of design and construction. Choosing the wrong method wastes time and money. The exam tests your ability to recommend the right method for a given scenario.</p>
+
+<h2>Design-Bid-Build (DBB)</h2>
+<p><strong>Structure:</strong> Design is completed, then competitively bid, then built. Sequential phases.</p>
+<p><strong>Contracts:</strong> Owner has separate contracts with architect and contractor.</p>
+<p><strong>Pros:</strong></p>
+<ul>
+<li>Clear separation of roles</li>
+<li>Competitive pricing (lowest responsible bidder)</li>
+<li>Well-understood legal framework</li>
+<li>Owner maintains maximum design control</li>
+</ul>
+<p><strong>Cons:</strong></p>
+<ul>
+<li>Longest duration (no overlap)</li>
+<li>Contractor has no input during design</li>
+<li>Adversarial relationships common</li>
+</ul>
+<div class="tip">Best for: Public projects, projects where cost certainty and design control are priorities, when time isn't critical.</div>
+
+<h2>Design-Build (DB)</h2>
+<p><strong>Structure:</strong> Single entity provides both design and construction.</p>
+<p><strong>Contracts:</strong> Owner has one contract with design-builder.</p>
+<p><strong>Pros:</strong></p>
+<ul>
+<li>Fastest delivery (design and construction overlap)</li>
+<li>Single point of responsibility</li>
+<li>Reduced claims between designer and builder</li>
+</ul>
+<p><strong>Cons:</strong></p>
+<ul>
+<li>Owner has less control over design details</li>
+<li>Quality depends on design-builder's priorities</li>
+<li>Architect works for contractor, not owner</li>
+</ul>
+<div class="tip">Best for: Fast-track projects, owner who values speed over design control, simple/repetitive building types.</div>
+
+<h2>CM-at-Risk (CMAR)</h2>
+<p><strong>Structure:</strong> CM joins during design, provides preconstruction services, then acts as general contractor.</p>
+<p><strong>Contracts:</strong> Owner contracts separately with architect and CM.</p>
+<p><strong>Key feature:</strong> CM provides a Guaranteed Maximum Price (GMP).</p>
+<p><strong>Pros:</strong></p>
+<ul>
+<li>Early constructability input</li>
+<li>Cost certainty via GMP</li>
+<li>Can overlap design and construction</li>
+</ul>
+<p><strong>Cons:</strong></p>
+<ul>
+<li>GMP may include padding</li>
+<li>Less competitive pricing than open bid</li>
+</ul>
+<div class="tip">Best for: Complex projects where early contractor input adds value, when owner wants cost certainty with design flexibility.</div>
+
+<h2>IPD (Integrated Project Delivery)</h2>
+<p><strong>Structure:</strong> Multi-party agreement with shared risk and reward.</p>
+<p><strong>Contracts:</strong> Typically a single tri-party (or multi-party) agreement.</p>
+<p><strong>Key features:</strong> Shared financial incentives, collaborative decision-making, early involvement of all key parties.</p>
+<div class="tip">Best for: Complex projects where innovation and collaboration can drive savings, owner willing to share risk for shared reward.</div>
+
+<h2>Exam Decision Framework</h2>
+<ul>
+<li>"Fastest delivery" → Design-Build</li>
+<li>"Most owner control" → Design-Bid-Build</li>
+<li>"Early contractor input + cost certainty" → CM-at-Risk</li>
+<li>"Collaborative, shared risk" → IPD</li>
+<li>"Public project, lowest cost" → Design-Bid-Build</li>
+</ul>`
+  },
+  {
+    id: "pcm-3",
+    title: "The Change Order Lifecycle",
+    tag: "Contract Administration",
+    preview: "From discovery to documentation — how changes really work.",
+    time: "6 min",
+    body: `
+<h2>Why Changes Happen</h2>
+<p>No project goes exactly as drawn. Changes come from:</p>
+<ul>
+<li><strong>Owner-requested changes</strong> (added scope, revised program)</li>
+<li><strong>Unforeseen conditions</strong> (hidden conditions, different site conditions)</li>
+<li><strong>Design errors or omissions</strong> (conflicts in documents)</li>
+<li><strong>Code or regulatory changes</strong></li>
+<li><strong>Value engineering</strong> (cost-saving alternatives)</li>
+</ul>
+
+<h2>The Process — Step by Step</h2>
+
+<p><strong>1. Identification</strong></p>
+<p>Change is discovered via RFI, field observation, owner request, or document review. Someone says "this needs to change."</p>
+
+<p><strong>2. Proposal Request</strong></p>
+<p>Architect issues a Proposal Request (PR) to the contractor asking for pricing and schedule impact of the proposed change.</p>
+
+<p><strong>3. Contractor's Proposal</strong></p>
+<p>Contractor provides cost breakdown and time extension request. This should include labor, materials, equipment, overhead, profit, and impact on schedule.</p>
+
+<p><strong>4. Architect's Review</strong></p>
+<p>Architect evaluates the proposal for reasonableness. Checks quantities, unit prices, and whether the scope is accurately captured.</p>
+<div class="tip">The architect RECOMMENDS — the owner DECIDES. The architect doesn't have authority to approve cost changes.</div>
+
+<p><strong>5. Owner Decision</strong></p>
+<p>Owner approves, negotiates, or rejects. If approved, a formal Change Order is issued.</p>
+
+<p><strong>6. Execution</strong></p>
+<p>Change Order is signed by owner, contractor, and architect. Contract sum and/or time are officially modified.</p>
+
+<p><strong>7. Documentation</strong></p>
+<p>Schedule of values updated. Revised drawings issued if needed. Payment reflected in next application.</p>
+
+<h2>Construction Change Directive (CCD)</h2>
+<p>When time is critical and the owner can't wait for price negotiation:</p>
+<div class="warning">A CCD directs the contractor to proceed with changed work BEFORE agreeing on cost. Owner and architect sign it; contractor must comply. Price is negotiated after.</div>
+<p>Use when: delay would be more costly than proceeding without agreed price.</p>
+
+<h2>What the Exam Tests</h2>
+<ul>
+<li>Sequence of the change order process</li>
+<li>Architect's role (review and recommend, not approve)</li>
+<li>Difference between Change Order and CCD</li>
+<li>Who signs what (CO = all three parties; CCD = owner + architect)</li>
+</ul>`
+  },
+  {
+    id: "pcm-4",
+    title: "Construction Administration: What Architects Actually Do",
+    tag: "Contract Administration",
+    preview: "Observation, not supervision. The legal line that matters.",
+    time: "6 min",
+    body: `
+<h2>The Critical Distinction</h2>
+<p>The architect <strong>observes</strong> construction. The architect does NOT <strong>supervise, direct, or control</strong> the contractor's work. This isn't just semantics — it's a legal liability boundary.</p>
+<div class="warning">Using the word "inspect" or "supervise" in reference to the architect's role can create liability. The correct term is OBSERVE.</div>
+
+<h2>What the Architect Does</h2>
+
+<p><strong>Site Visits</strong></p>
+<ul>
+<li>Periodic visits at appropriate intervals (not full-time)</li>
+<li>Assess general conformance with contract documents</li>
+<li>Report observations to owner</li>
+<li>Frequency based on project needs, not a fixed schedule</li>
+</ul>
+
+<p><strong>Submittal Review</strong></p>
+<ul>
+<li>Review for conformance with design intent</li>
+<li>NOT responsible for checking dimensions, quantities, or fabrication details</li>
+<li>Stamp options: Approved / Approved as Noted / Revise & Resubmit / Rejected</li>
+<li>Timely review is critical — delays can become the architect's liability</li>
+</ul>
+
+<p><strong>RFI Responses</strong></p>
+<ul>
+<li>Respond to contractor's Requests for Information</li>
+<li>Clarify intent of contract documents</li>
+<li>May require supplemental drawings or details</li>
+</ul>
+
+<p><strong>Payment Certification</strong></p>
+<ul>
+<li>Review contractor's applications for payment</li>
+<li>Certify amounts due based on observed progress</li>
+<li>Watch for front-loading in schedule of values</li>
+<li>Certification is NOT a guarantee that work is perfect</li>
+</ul>
+
+<p><strong>Change Management</strong></p>
+<ul>
+<li>Review change proposals for scope accuracy and price reasonableness</li>
+<li>Recommend to owner (not approve independently)</li>
+<li>Issue Construction Change Directives when authorized</li>
+</ul>
+
+<h2>What the Architect Does NOT Do</h2>
+<ul>
+<li>Supervise or direct contractor's employees</li>
+<li>Control construction means, methods, or sequences</li>
+<li>Guarantee contractor's work</li>
+<li>Act as safety officer on site</li>
+<li>Approve substitutions without owner involvement</li>
+</ul>
+
+<h2>Substantial Completion</h2>
+<p>The architect determines when the project reaches substantial completion — the point where the owner can occupy and use it for its intended purpose. This triggers:</p>
+<ul>
+<li>Start of warranty periods</li>
+<li>Punch list issuance</li>
+<li>Release of retainage (partially or fully)</li>
+<li>Transfer of risk (insurance, utilities)</li>
+</ul>
+
+<h2>Exam Focus</h2>
+<ul>
+<li>Observe ≠ inspect ≠ supervise</li>
+<li>Submittals = design intent only</li>
+<li>Payment certification ≠ guarantee</li>
+<li>Architect recommends, owner decides</li>
+</ul>`
+  }
+],
+
+PDD: [],
+CE: [],
+PJM: [],
+PA: []
+};
+
+// ============ STATE ============
+let currentDivision = localStorage.getItem('areDivision') || 'PPD';
+let cards = [];
+let currentIndex = 0;
+let isFlipped = false;
+let touchStartX = 0;
+let currentMode = 'all'; // 'all' or 'weak'
+
+const divNames = { PPD: "Project Planning & Design", PDD: "Project Development & Documents", CE: "Construction & Evaluation", PCM: "Project Management", PJM: "Practice Management", PA: "Programming & Analysis" };
+
+// ============ DIVISION SWITCHING ============
+function selectDivision(div) {
+  currentDivision = div;
+  localStorage.setItem('areDivision', div);
+  
+  // Update pills
+  document.querySelectorAll('.div-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.div === div);
+  });
+  
+  // Update title
+  const d = divisions[div];
+  document.getElementById('divTitle').textContent = d.emoji + ' ARE ' + div;
+  
+  // Reset cards
+  currentMode = 'all';
+  document.getElementById('allBtn').classList.add('active');
+  document.getElementById('weakBtn').classList.remove('active');
+  loadCards();
+  
+  // Re-render articles if visible
+  if (document.getElementById('articles-section').classList.contains('active')) {
+    renderArticlesList();
+  }
+}
+
+function loadCards() {
+  const allDivCards = cardsByDivision[currentDivision] || [];
+  if (currentMode === 'weak') {
+    cards = allDivCards.filter(c => c.weak);
+    if (cards.length === 0) cards = allDivCards; // fallback
+  } else {
+    cards = [...allDivCards];
+  }
+  currentIndex = 0;
+  updateCard();
+}
 
 // ============ NAVIGATION ============
 function showSection(name) {
@@ -702,9 +1067,22 @@ function showSection(name) {
 
 function renderArticlesList() {
   const container = document.getElementById('articlesList');
-  container.innerHTML = '<h2 style="margin-bottom:20px;font-size:1.2rem;">📖 Concept Articles</h2>' +
-    articles.map(a => `
-      <div class="article-card" onclick="openArticle(${a.id})">
+  const divArticles = articlesByDivision[currentDivision] || [];
+  const d = divisions[currentDivision];
+  
+  if (divArticles.length === 0) {
+    container.innerHTML = `
+      <h2 style="margin-bottom:20px;font-size:1.2rem;">📖 ${currentDivision} Articles</h2>
+      <div class="empty-state">
+        <div class="icon">📝</div>
+        <p>Articles for ${d.name} coming soon!</p>
+      </div>`;
+    return;
+  }
+  
+  container.innerHTML = `<h2 style="margin-bottom:20px;font-size:1.2rem;">📖 ${currentDivision} Articles</h2>` +
+    divArticles.map(a => `
+      <div class="article-card" onclick="openArticle('${a.id}')">
         <h3>${a.title}</h3>
         <p>${a.preview}</p>
         <span class="article-tag">${a.tag} · ${a.time}</span>
@@ -713,7 +1091,13 @@ function renderArticlesList() {
 }
 
 function openArticle(id) {
-  const article = articles.find(a => a.id === id);
+  // Search all divisions for the article
+  let article = null;
+  for (const div of Object.keys(articlesByDivision)) {
+    article = articlesByDivision[div].find(a => a.id === id);
+    if (article) break;
+  }
+  if (!article) return;
   document.getElementById('readerTitle').textContent = article.title;
   document.getElementById('readerMeta').textContent = `${article.tag} · ${article.time} read`;
   document.getElementById('readerBody').innerHTML = article.body;
@@ -722,11 +1106,6 @@ function openArticle(id) {
 }
 
 // ============ FLASHCARDS ============
-let cards = [...allCards];
-let currentIndex = 0;
-let isFlipped = false;
-let touchStartX = 0;
-
 const card = document.getElementById('card');
 const question = document.getElementById('question');
 const answer = document.getElementById('answer');
@@ -735,6 +1114,15 @@ const progress = document.getElementById('progress');
 const category = document.getElementById('category');
 
 function updateCard() {
+  if (cards.length === 0) {
+    question.textContent = "No cards yet for this division";
+    answer.innerHTML = "Check back soon!";
+    hook.textContent = "";
+    category.textContent = "Coming Soon";
+    progress.textContent = "0 cards";
+    if (isFlipped) { card.classList.remove('flipped'); isFlipped = false; }
+    return;
+  }
   const c = cards[currentIndex];
   question.textContent = c.q;
   answer.innerHTML = c.a.replace(/\n/g, '<br>');
@@ -744,21 +1132,23 @@ function updateCard() {
   if (isFlipped) { card.classList.remove('flipped'); isFlipped = false; }
 }
 
-function flip() { card.classList.toggle('flipped'); isFlipped = !isFlipped; }
-function next() { currentIndex = (currentIndex + 1) % cards.length; updateCard(); }
-function prev() { currentIndex = (currentIndex - 1 + cards.length) % cards.length; updateCard(); }
-function shuffle() { cards = [...cards].sort(() => Math.random() - 0.5); currentIndex = 0; updateCard(); }
+function flip() { if (cards.length > 0) { card.classList.toggle('flipped'); isFlipped = !isFlipped; } }
+function next() { if (cards.length > 0) { currentIndex = (currentIndex + 1) % cards.length; updateCard(); } }
+function prev() { if (cards.length > 0) { currentIndex = (currentIndex - 1 + cards.length) % cards.length; updateCard(); } }
+function shuffle() { if (cards.length > 0) { cards = [...cards].sort(() => Math.random() - 0.5); currentIndex = 0; updateCard(); } }
 
 function showAll() {
-  cards = [...allCards]; currentIndex = 0; updateCard();
+  currentMode = 'all';
   document.getElementById('allBtn').classList.add('active');
   document.getElementById('weakBtn').classList.remove('active');
+  loadCards();
 }
 
 function showWeak() {
-  cards = allCards.filter(c => c.weak); currentIndex = 0; updateCard();
+  currentMode = 'weak';
   document.getElementById('weakBtn').classList.add('active');
   document.getElementById('allBtn').classList.remove('active');
+  loadCards();
 }
 
 // Touch handling
@@ -769,6 +1159,11 @@ document.getElementById('cardContainer').addEventListener('touchend', e => {
   const diff = touchStartX - e.changedTouches[0].screenX;
   if (Math.abs(diff) > 50) { diff > 0 ? next() : prev(); }
   else { flip(); }
+});
+
+// Division pill clicks
+document.querySelectorAll('.div-pill').forEach(pill => {
+  pill.addEventListener('click', () => selectDivision(pill.dataset.div));
 });
 
 document.getElementById('flipBtn').addEventListener('click', flip);
@@ -786,7 +1181,8 @@ document.addEventListener('keydown', e => {
 
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 
-updateCard();
+// Initialize with saved division
+selectDivision(currentDivision);
 </script>
 </body>
 </html>
